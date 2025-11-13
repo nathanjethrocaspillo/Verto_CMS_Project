@@ -1,0 +1,120 @@
+﻿@model HomeContent
+@{
+    ViewData["Title"] = "Edit Content";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- 
+    Edit page - loads existing content from database and lets admin modify it.
+    Similar to Create page but pre-fills form with existing values.
+-->
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Edit Content</h2>
+        <a href="/Admin" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                <!-- Hidden fields to preserve data we're not editing -->
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImagePath" />
+                <input type="hidden" asp-for="CreatedAt" />
+                
+                <div class="row">
+                    <!-- Section dropdown - which part of website this content is for -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Section <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="Section" required>
+                            <small class="form-text text-muted">e.g., Hero, Services, CaseStudies, About</small>
+                            <span asp-validation-for="Section" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Display order - controls position on page -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Display Order <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" asp-for="DisplayOrder" required>
+                            <small class="form-text text-muted">Lower numbers appear first (1, 2, 3...)</small>
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title text field -->
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-control" asp-for="Title" placeholder="Enter a title for this content">
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <!-- Description textarea -->
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" asp-for="Description" rows="4" placeholder="Enter a description or content text"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <!-- Show current image if one exists -->
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Current Image:</label>
+                        <div>
+                            <img src="@Model.ImagePath" alt="@Model.Title" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                        <small class="form-text text-muted">Upload a new image below to replace this one.</small>
+                    </div>
+                }
+
+                <!-- Image upload - optional when editing -->
+                <div class="mb-3">
+                    <label class="form-label">Upload New Image (optional)</label>
+                    <input type="file" class="form-control" name="imageFile" accept="image/*" onchange="previewImage(event)">
+                    <small class="form-text text-muted">Leave empty to keep the current image. Upload to replace.</small>
+                </div>
+
+                <!-- Preview of newly selected image -->
+                <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                    <label class="form-label">New Image Preview:</label>
+                    <div>
+                        <img id="imagePreview" src="#" alt="Image preview" class="img-thumbnail" style="max-height: 200px;">
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Save or Cancel buttons -->
+                <div class="d-flex justify-content-between">
+                    <a href="/Admin" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript to preview new image before uploading -->
+<script>
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+        }
+    }
+</script>

@@ -1,0 +1,345 @@
+@model List<VertoWebApp.Models.HomeContent>
+@{
+    ViewData["Title"] = "iOTA - Creating Exceptional Workspaces";
+    
+    // Organize content by section type for easy access
+    // This pulls all content from database and groups it by Section field
+    var heroContent = Model.Where(c => c.Section == "Hero").OrderBy(c => c.DisplayOrder).ToList();
+    var servicesContent = Model.FirstOrDefault(c => c.Section == "Services");
+    var aboutContent = Model.FirstOrDefault(c => c.Section == "About");
+}
+
+<!-- Header / Navigation Bar -->
+<header class="iota-header">
+    <div class="page-container">
+        <div class="header-container">
+            <!-- Company Logo -->
+            <div class="logo">
+                <img src="/assets/logo.png" alt="iOTA Office Furniture Logo">
+            </div>
+            
+            <!-- Call to action button -->
+            <a href="#" class="project-button">HAVE A PROJECT?</a>
+            
+            <!-- Desktop Navigation Menu -->
+            <div class="nav-container">
+                <nav class="main-nav">
+                    <a href="#">Home</a>
+                    <a href="#">Services</a>
+                    <a href="#">Sustainability</a>
+                    <a href="#">Our Work</a>
+                    <a href="#">Resources</a>
+                    <a href="#">About iOTA</a>
+                    <a href="#">Get in Touch</a>
+                </nav>
+                
+                <!-- Search icon -->
+                <a href="#" class="search-icon">
+                    <img src="/assets/search.png" alt="Search">
+                </a>
+            </div>
+            
+            <!-- Mobile hamburger menu -->
+            <div class="mobile-nav">
+                <a href="#" class="mobile-search">
+                    <img src="/assets/search.png" alt="Search">
+                </a>
+                <button class="hamburger-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- 
+    Hero Carousel Section - DYNAMIC CONTENT FROM DATABASE
+    This carousel is populated from content in the database where Section = "Hero"
+    Admin can add/edit/delete slides from the admin panel
+-->
+<section class="hero-carousel">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner">
+            @if (heroContent.Any())
+            {
+                <!-- Loop through each hero item from database -->
+                @for (int i = 0; i < heroContent.Count; i++)
+                {
+                    var slide = heroContent[i];
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <!-- Use image from database or fallback to default -->
+                        @if (!string.IsNullOrEmpty(slide.ImagePath))
+                        {
+                            <img src="@slide.ImagePath" class="carousel-image" alt="@slide.Title">
+                        }
+                        else
+                        {
+                            <img src="/assets/image4.png" class="carousel-image" alt="@slide.Title">
+                        }
+                        
+                        <!-- Text overlay on carousel slide -->
+                        <div class="carousel-caption-custom">
+                            @if (!string.IsNullOrEmpty(slide.Title))
+                            {
+                                <h1 class="hero-title">@Html.Raw(slide.Title.Replace("\n", "<br>"))</h1>
+                            }
+                            
+                            <!-- Carousel indicator dots - dynamically generated based on number of slides -->
+                            <div class="carousel-indicators-custom">
+                                @for (int j = 0; j < heroContent.Count; j++)
+                                {
+                                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="@j" class="@(j == i ? "active" : "")" aria-current="@(j == i ? "true" : "false")"></button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- Fallback content if no hero items in database yet -->
+                <div class="carousel-item active">
+                    <img src="/assets/image4.png" class="carousel-image" alt="Modern office workspace">
+                    <div class="carousel-caption-custom">
+                        <h1 class="hero-title">Creating Exceptional<br>Workspaces</h1>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Call to action button between sections -->
+<a href="#explore" class="cta-button" id="exploreButton">
+    <i class="fas fa-chevron-down"></i> EXPLORE OUR WORK
+</a>
+
+<!-- 
+    Services Section - DYNAMIC CONTENT FROM DATABASE
+    This section is populated from database where Section = "Services"
+    Shows custom design and furniture solutions text with icon image
+-->
+<section class="services-section" id="explore">
+    <div class="page-container">
+        <div class="container-custom">
+            <div class="row-custom">
+                <!-- Left side - circular icons image -->
+                <div class="col-icons">
+                    <div class="circle-icons-container">
+                        @if (servicesContent != null && !string.IsNullOrEmpty(servicesContent.ImagePath))
+                        {
+                            <img src="@servicesContent.ImagePath" alt="@servicesContent.Title" class="circle-icons-image">
+                        }
+                        else
+                        {
+                            <img src="/assets/circle-icons.png" alt="Services: Workplace Consultation, Sustainable Solutions, Interior Design & Space Planning, and Furniture" class="circle-icons-image">
+                        }
+                    </div>
+                </div>
+                
+                <!-- Right side - text content from database -->
+                <div class="col-content">
+                    @if (servicesContent != null)
+                    {
+                        <h2 class="section-title">@Html.Raw(servicesContent.Title?.Replace("\n", "<br>") ?? "Custom built design<br>& furniture solutions")</h2>
+                        <p class="section-description">
+                            @Html.Raw(servicesContent.Description?.Replace("\n", "<br>") ?? "Specialists in transforming commercial spaces into<br>agile, functional and empowering environments.")
+                        </p>
+                    }
+                    else
+                    {
+                        <!-- Default text if no services content in database -->
+                        <h2 class="section-title">Custom built design<br>& furniture solutions</h2>
+                        <p class="section-description">
+                            Specialists in transforming commercial spaces into<br>
+                            agile, functional and empowering environments.
+                        </p>
+                    }
+                    <a href="#" class="btn-yellow">WHAT WE DO</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 
+    Case Studies Section - DYNAMIC CONTENT FROM DATABASE
+    Shows 3 case study cards with hover effects
+    Content comes from database where Section = "CaseStudy"
+-->
+<section class="case-studies-section">
+    <div class="page-container">
+        <h2 class="case-studies-title">Explore our latest work...</h2>
+        
+        <div class="case-studies-grid">
+            @{
+                // Get up to 3 case studies from database, ordered by DisplayOrder
+                var caseStudies = Model.Where(c => c.Section == "CaseStudy").OrderBy(c => c.DisplayOrder).Take(3).ToList();
+                
+                if (caseStudies.Any())
+                {
+                    // Loop through case studies from database
+                    foreach (var study in caseStudies)
+                    {
+                        <div class="case-study-card">
+                            <div class="case-study-image">
+                                @if (!string.IsNullOrEmpty(study.ImagePath))
+                                {
+                                    <img src="@study.ImagePath" alt="@study.Title">
+                                }
+                                else
+                                {
+                                    <img src="/assets/image2.png" alt="@study.Title">
+                                }
+                                
+                                <!-- Hover overlay with project details -->
+                                <div class="case-study-overlay">
+                                    <div class="case-study-content">
+                                        <h3 class="case-study-name">@(study.Title ?? "Case Study Name Here")</h3>
+                                        <p class="case-study-text">
+                                            @(study.Description ?? "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.")
+                                        </p>
+                                        <a href="#" class="case-study-link">VIEW MORE <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    // Fallback to static content if no case studies in database
+                    var defaultImages = new[] { "/assets/image2.png", "/assets/image3.png", "/assets/image5.png" };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        <div class="case-study-card">
+                            <div class="case-study-image">
+                                <img src="@defaultImages[i]" alt="Case study">
+                                <div class="case-study-overlay">
+                                    <div class="case-study-content">
+                                        <h3 class="case-study-name">Case Study Name Here</h3>
+                                        <p class="case-study-text">
+                                            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+                                        </p>
+                                        <a href="#" class="case-study-link">VIEW MORE <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Industries bar - shows different sectors served -->
+<section class="industries-section">
+    <div class="page-container">
+        <div class="industries-bar">
+            <div class="industry-item">
+                <img src="/assets/Group 456.png" alt="Office furniture solutions" class="industry-icon">
+                <span class="industry-label">OFFICE</span>
+            </div>
+            <div class="industry-item">
+                <img src="/assets/Group 457.png" alt="Education furniture solutions" class="industry-icon">
+                <span class="industry-label">EDUCATION</span>
+            </div>
+            <div class="industry-item">
+                <img src="/assets/Group 458.png" alt="Healthcare furniture solutions" class="industry-icon">
+                <span class="industry-label">HEALTHCARE</span>
+            </div>
+            <div class="industry-item">
+                <img src="/assets/Group 459.png" alt="Hospitality furniture solutions" class="industry-icon">
+                <span class="industry-label">HOSPITALITY</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 
+    About / Discover Section - DYNAMIC CONTENT FROM DATABASE
+    Large image with overlay text about the company
+    Content from database where Section = "About"
+-->
+<section class="discover-section">
+    <div class="discover-image-container">
+        @if (aboutContent != null && !string.IsNullOrEmpty(aboutContent.ImagePath))
+        {
+            <img src="@aboutContent.ImagePath" alt="@aboutContent.Title" class="discover-image">
+        }
+        else
+        {
+            <img src="/assets/image4.png" alt="Modern iOTA office interior" class="discover-image">
+        }
+        
+        <div class="discover-overlay">
+            <div class="discover-content">
+                @if (aboutContent != null)
+                {
+                    <h2 class="discover-title">@(aboutContent.Title ?? "Discover more about iOTA")</h2>
+                    <p class="discover-subtitle">@(aboutContent.Description ?? "Find out who we are, why we do it and why we love what we do.")</p>
+                }
+                else
+                {
+                    <h2 class="discover-title">Discover more about iOTA</h2>
+                    <p class="discover-subtitle">Find out who we are, why we do it and why we love what we do.</p>
+                }
+                <div class="discover-buttons">
+                    <a href="#" class="btn-teal">
+                        <i class="fas fa-play"></i> WATCH THE VIDEO
+                    </a>
+                    <a href="#" class="btn-yellow">ABOUT iOTA</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer with company information and contact details -->
+<footer class="iota-footer">
+    <div class="page-container">
+        <div class="footer-content">
+            <div class="footer-left">
+                <div class="footer-logo">
+                    <img src="/assets/logo.png" alt="iOTA Office Furniture">
+                    <span class="footer-logo-text">OFFICE FURNITURE</span>
+                </div>
+                <div class="footer-info">
+                    <p class="footer-copyright">© iOTA Interiors Limited T/A iOTA Office Furniture</p>
+                    <p class="footer-links">
+                        <a href="#">Terms & Conditions</a>
+                    </p>
+                    <p class="footer-credit">Site by Verto</p>
+                </div>
+            </div>
+            
+            <div class="footer-right">
+                <div class="footer-address">
+                    <h3 class="footer-heading">Head Office:</h3>
+                    <p>
+                        The Crabtree, Quinton Green Park,<br>
+                        Quinton, Northampton, NN7 2EG
+                    </p>
+                </div>
+                
+                <div class="footer-contact">
+                    <div class="footer-social">
+                        <a href="#" aria-label="Connect with us on social media"><i class="fas fa-share-alt"></i> Connect with Us</a>
+                    </div>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Like us on Facebook"><i class="fas fa-thumbs-up"></i> Like Us</a>
+                    </div>
+                    <div class="footer-phone">
+                        <a href="tel:+441604289630"><i class="fas fa-phone"></i> +44 (0) 1604 289630</a>
+                    </div>
+                    <div class="footer-email">
+                        <a href="mailto:hello@iotaofficefurniture.co.uk"><i class="fas fa-envelope"></i> hello@iotaofficefurniture.co.uk</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

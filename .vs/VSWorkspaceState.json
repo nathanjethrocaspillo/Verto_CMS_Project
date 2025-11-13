@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\WebApplication1",
+    "\\WebApplication1\\Controllers",
+    "\\WebApplication1\\Models",
+    "\\WebApplication1\\Views",
+    "\\WebApplication1\\Views\\Home",
+    "\\WebApplication1\\wwwroot"
+  ],
+  "SelectedNode": "\\WebApplication1\\Views\\Home\\Index.cshtml",
+  "PreviewInSolutionExplorer": false
+}

@@ -1,0 +1,119 @@
+﻿@model HomeContent
+@{
+    ViewData["Title"] = "Create Content";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- 
+    This page lets admins add new content to the website.
+    Content can be for different sections: Hero carousel, Services, Case Studies, etc.
+    The form includes fields for text and image upload.
+-->
+
+<div class="container mt-4">
+    <!-- Page header with back button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Create New Content</h2>
+        <a href="/Admin" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <!-- 
+                Form uses enctype="multipart/form-data" so we can upload files.
+                Without this, image uploads won't work.
+            -->
+            <form method="post" enctype="multipart/form-data">
+                <div class="row">
+                    <!-- Section field - determines where content appears on website -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Section <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="Section" required>
+                            <small class="form-text text-muted">e.g., Hero, Services, CaseStudies, About</small>
+                            
+                            <!-- Info box explaining section usage -->
+                            <div class="alert alert-info mt-2" style="font-size: 0.875rem;">
+                                <i class="fas fa-info-circle"></i> <strong>Note:</strong> Only create <strong>one image</strong> for sections: <code>Services</code> and <code>About</code>. You can create multiple images for: <code>Hero</code> and <code>CaseStudy</code>.
+                            </div>
+                            <span asp-validation-for="Section" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Display Order - controls which items show first -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Display Order <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" asp-for="DisplayOrder" value="1" required>
+                            <small class="form-text text-muted">Lower numbers appear first (1, 2, 3...)</small>
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title field - main heading text -->
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-control" asp-for="Title" placeholder="Enter a title for this content">
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <!-- Description field - longer body text -->
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" asp-for="Description" rows="4" placeholder="Enter a description or content text"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <!-- Image upload input -->
+                <div class="mb-3">
+                    <label class="form-label">Image Upload</label>
+                    <input type="file" class="form-control" name="imageFile" accept="image/*" onchange="previewImage(event)">
+                    <small class="form-text text-muted">Upload an image (JPG, PNG, GIF, WebP). Max 5MB recommended.</small>
+                </div>
+
+                <!-- Image preview - shows before upload using JavaScript -->
+                <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                    <label class="form-label">Image Preview:</label>
+                    <div>
+                        <img id="imagePreview" src="#" alt="Image preview" class="img-thumbnail" style="max-height: 200px;">
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Form action buttons -->
+                <div class="d-flex justify-content-between">
+                    <a href="/Admin" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Content
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 
+    JavaScript for image preview functionality.
+    When user selects an image, show a preview before they submit the form.
+-->
+<script>
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // Use FileReader to read the image and display it
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            // Hide preview if no file selected
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+        }
+    }
+</script>
