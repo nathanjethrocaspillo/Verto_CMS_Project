@@ -1,4 +1,4 @@
-# Verto CMS - Content Management System
+# Verto CMS (Content Management System)
 
 A full-stack web application built for Verto's technical assessment, featuring complete CRUD operations for managing digital content with role-based access control.
 
